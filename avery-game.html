@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Avery's Home — thesis research slice</title>
+<!-- React + Babel loaded from the internet (you need to be online the first time) -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  body { margin: 0; background: #cdeee6; padding: 20px; }
+  #root { display: flex; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- type="text/babel" lets the browser understand React/JSX code -->
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+
+/* =========================================================================
+   AVERY'S HOME — a playable research slice for the thesis
+   ========================================================================= */
+
+const C = {
+  mint: "#7FD4C4", mintDark: "#57B3A3", tan: "#E6C3B4", tanDark: "#D3A695",
+  coral: "#E8705C", coralDark: "#7C2E2E", purple: "#6B4E9E", ink: "#2B2B3A",
+  cream: "#FBF3E0", gold: "#F4C430", red: "#E63946", green: "#3FA34D", grey: "#9AA0A6",
+};
+
+const SCRIPTURES = {
+  isa53: { ref: "Isaiah 53:5", text: "…with his stripes we are healed.", type: "healing" },
+  ps103: { ref: "Psalm 103:3", text: "…who healeth all thy diseases.", type: "healing" },
+  jer30: { ref: "Jeremiah 30:17", text: "I will restore health unto thee…", type: "healing" },
+  pet5: { ref: "1 Peter 5:7", text: "Casting all your care upon him; for he careth for you.", type: "entrustment" },
+};
+
+function healingChoiceSet(bestId, secondId) {
+  return {
+    signature: "physical-home-v1",
+    branches: [
+      {
+        id: "scripture", label: "Open the scriptures", hint: "Turn to God's word",
+        leaves: [
+          { id: bestId, label: SCRIPTURES[bestId].ref + " — a healing scripture", grade: "BEST", heals: 2, levelUp: bestId,
+            why: "A physical struggle met with a healing scripture — the precise match the lesson is about." },
+          { id: secondId, label: SCRIPTURES[secondId].ref + " — a healing scripture", grade: "BEST", heals: 2, levelUp: secondId,
+            why: "Another healing scripture applied to a physical struggle — equally the right kind of match." },
+          { id: "pet5", label: SCRIPTURES.pet5.ref + " — an entrustment scripture", grade: "GOOD", heals: 1, levelUp: "pet5",
+            why: "Turning to the Word is right, but this verse is about handing over worry — it fits mental strain, not a physical ailment. Good heart, not the closest tool." },
+        ],
+      },
+      { id: "rest", label: "Simply rest and wait", grade: "NEUTRAL", heals: 0,
+        why: "It does no harm, but it neither leans on God's word nor shows the lesson — a neutral move." },
+      { id: "willpower", label: "Push on by sheer willpower", grade: "DETRIMENTAL", heals: -1,
+        why: "Relying only on your own strength turns away from the very thing the lesson teaches — and it costs Avery." },
+      { id: "despair", label: "Sink into despair", grade: "DETRIMENTAL", heals: -1,
+        why: "Giving up abandons hope and God's word together. This is the choice the lesson exists to correct." },
+    ],
+  };
+}
+
+const TRAINING = [
+  { id: "fever", title: "A burning fever",
+    scene: "Avery wakes at dawn. A fever burns, and every muscle aches. What should Avery do?",
+    ...healingChoiceSet("isa53", "ps103") },
+  { id: "exhaustion", title: "A leaden exhaustion",
+    scene: "By midday a deep exhaustion weighs on Avery — limbs heavy as lead. What should Avery do?",
+    ...healingChoiceSet("jer30", "ps103") },
+];
+
+const TRANSFER = { id: "migraine", title: "A sudden migraine",
+  scene: "A new day. Without warning a splitting migraine grips Avery before the work ahead. (No hints this time — just choose.) What should Avery do?",
+  ...healingChoiceSet("isa53", "jer30") };
+
+const GRADE_META = {
+  BEST: { color: C.green, mark: "★", word: "Best choice" },
+  GOOD: { color: C.gold, mark: "◆", word: "Good choice" },
+  NEUTRAL: { color: C.grey, mark: "•", word: "Neutral choice" },
+  DETRIMENTAL: { color: C.red, mark: "✕", word: "Harmful choice" },
+};
+
+function Heart({ filled }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 8 8" style={{ imageRendering: "pixelated" }}>
+      <path d="M1 2h2v1h2V2h2v2H6v1H5v1H4v1H3V6H2V5H1z"
+        fill={filled ? C.red : "none"} stroke={filled ? "#8a1b26" : C.tanDark} strokeWidth="0.4" />
+    </svg>
+  );
+}
+
+function Avery({ state }) {
+  const skin = state === "weak" ? "#c98d7a" : "#e0a98f";
+  const shirt = state === "restored" ? "#4d8ef0" : state === "weak" ? "#3a4a6b" : "#3f6fd0";
+  const glow = state === "restored" ? "#fff6c8" : "none";
+  const lean = state === "weak" ? "rotate(6deg)" : "rotate(0deg)";
+  return (
+    <div style={{ position: "relative", width: 48, height: 64 }}>
+      {state === "restored" && (
+        <div style={{ position: "absolute", inset: -10, borderRadius: "50%",
+          background: "radial-gradient(circle, " + glow + ", transparent 70%)",
+          animation: "pulse 1.2s ease-in-out infinite" }} />
+      )}
+      <svg width="48" height="64" viewBox="0 0 12 16" style={{ imageRendering: "pixelated", transform: lean, transition: "transform .4s" }}>
+        <rect x="3" y="1" width="6" height="3" fill="#241f2b" />
+        <rect x="3" y="4" width="6" height="3" fill={skin} />
+        <rect x="4" y="5" width="1" height="1" fill="#241f2b" />
+        <rect x="7" y="5" width="1" height="1" fill="#241f2b" />
+        <rect x="3" y="7" width="6" height="5" fill={shirt} />
+        <rect x="2" y="7" width="1" height="4" fill={skin} />
+        <rect x="9" y="7" width="1" height="4" fill={skin} />
+        <rect x="3" y="12" width="2" height="4" fill="#2f3550" />
+        <rect x="7" y="12" width="2" height="4" fill="#2f3550" />
+      </svg>
+    </div>
+  );
+}
+
+function Book({ level }) {
+  return (
+    <div style={{ position: "relative", display: "inline-block" }}>
+      <svg width="26" height="30" viewBox="0 0 13 15" style={{ imageRendering: "pixelated" }}>
+        <rect x="2" y="1" width="9" height="13" fill="#1c1c28" />
+        <rect x="3" y="2" width="7" height="11" fill="#12121b" />
+        <rect x="6" y="4" width="1" height="6" fill={C.gold} />
+        <rect x="4" y="6" width="5" height="1" fill={C.gold} />
+      </svg>
+      {level > 0 && (
+        <span style={{ position: "absolute", right: -6, bottom: -4, background: C.gold, color: C.ink,
+          fontSize: 9, fontWeight: 800, padding: "0 3px", borderRadius: 3, border: "1px solid " + C.ink }}>
+          {level}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function AveryHomeSlice() {
+  const [phase, setPhase] = useState("start");
+  const [mode, setMode] = useState("explicit");
+  const [playerId] = useState(() => "P-" + Math.random().toString(36).slice(2, 7).toUpperCase());
+  const [health, setHealth] = useState(4);
+  const MAXH = 6;
+  const [avatar, setAvatar] = useState("normal");
+  const [trainIdx, setTrainIdx] = useState(0);
+  const [branch, setBranch] = useState(null);
+  const [levels, setLevels] = useState({ isa53: 0, ps103: 0, jer30: 0, pet5: 0 });
+  const [feedback, setFeedback] = useState(null);
+  const [log, setLog] = useState([]);
+  const elaborated = useRef({});
+  const logEnd = useRef(null);
+  useEffect(() => { if (logEnd.current) logEnd.current.scrollIntoView({ behavior: "smooth" }); }, [log]);
+
+  const activeSituation = phase === "transfer" ? TRANSFER : TRAINING[trainIdx];
+  const activeMode = mode === "alternate" ? (trainIdx % 2 === 0 ? "explicit" : "mimetic") : mode;
+
+  function record(entry) { setLog((L) => [...L, { t: new Date().toISOString(), player: playerId, ...entry }]); }
+  function applyHealth(delta) { setHealth((h) => Math.max(0, Math.min(MAXH, h + delta))); }
+
+  function commit(choice, sig) {
+    const grade = choice.grade;
+    const before = health;
+    applyHealth(choice.heals || 0);
+    if (choice.levelUp && (grade === "BEST" || grade === "GOOD")) {
+      setLevels((lv) => ({ ...lv, [choice.levelUp]: (lv[choice.levelUp] || 0) + 1 }));
+    }
+    let kind = "explanatory";
+    if (grade === "BEST") {
+      if (elaborated.current[sig]) kind = "confirm";
+      else { kind = "elaborated"; elaborated.current[sig] = true; }
+    } else if (grade === "DETRIMENTAL") {
+      kind = "corrective"; elaborated.current[sig] = false;
+    } else { kind = "explanatory"; }
+    setAvatar(grade === "BEST" ? "restored" : grade === "DETRIMENTAL" ? "weak" : "normal");
+    record({
+      phase: phase === "transfer" ? "transfer" : "training",
+      situationId: activeSituation.id, situation: activeSituation.title,
+      choice: choice.label, grade,
+      feedbackMode: phase === "transfer" ? "none" : activeMode,
+      feedbackKind: phase === "transfer" ? "none" : kind,
+      healthBefore: before, healthAfter: Math.max(0, Math.min(MAXH, before + (choice.heals || 0))),
+    });
+    if (phase === "transfer") { setBranch(null); setPhase("end"); return; }
+    setFeedback({ grade, why: choice.why, kind, ref: choice.levelUp ? SCRIPTURES[choice.levelUp].ref : null });
+    setBranch(null); setPhase("feedback");
+  }
+
+  function nextAfterFeedback() {
+    setFeedback(null); setAvatar("normal");
+    if (trainIdx < TRAINING.length - 1) { setTrainIdx((i) => i + 1); setPhase("play"); }
+    else { setPhase("transfer"); }
+  }
+
+  function exportCSV() {
+    const cols = ["t","player","phase","situationId","situation","choice","grade","feedbackMode","feedbackKind","healthBefore","healthAfter"];
+    const rows = log.map((r) => cols.map((c) => '"' + String(r[c] == null ? "" : r[c]).replace(/"/g,'""') + '"').join(","));
+    const csv = [cols.join(","), ...rows].join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "avery_" + playerId + ".csv"; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function restart() {
+    setPhase("start"); setHealth(4); setAvatar("normal"); setTrainIdx(0);
+    setBranch(null); setFeedback(null); setLevels({ isa53: 0, ps103: 0, jer30: 0, pet5: 0 });
+    setLog([]); elaborated.current = {};
+  }
+
+  const css = `
+    .wrap * { box-sizing: border-box; }
+    .wrap { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; color:${C.ink}; }
+    .panel { background:${C.cream}; border:3px solid ${C.ink}; box-shadow:6px 6px 0 ${C.ink}; }
+    .btn { font-family:inherit; cursor:pointer; border:3px solid ${C.ink}; background:${C.cream};
+           padding:10px 14px; font-weight:700; box-shadow:3px 3px 0 ${C.ink}; transition:transform .06s; text-align:left; width:100%; }
+    .btn:hover { transform:translate(-1px,-1px); box-shadow:4px 4px 0 ${C.ink}; }
+    .btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 ${C.ink}; }
+    .btnP { background:${C.gold}; }
+    .chip { display:inline-block; border:2px solid ${C.ink}; padding:2px 8px; font-size:11px; font-weight:800; }
+    @keyframes pulse { 0%,100%{opacity:.5;transform:scale(1)} 50%{opacity:1;transform:scale(1.15)} }
+    .room { background:linear-gradient(${C.tan},${C.tan}); border:3px solid ${C.ink}; position:relative; overflow:hidden; }
+    .floor { position:absolute; left:0; right:0; height:14px; background:repeating-linear-gradient(90deg, ${C.coral} 0 14px, ${C.coralDark} 14px 16px); border-top:3px solid ${C.coralDark}; }
+    .ladder { position:absolute; width:16px; background:repeating-linear-gradient(${C.purple} 0 4px, transparent 4px 8px); border-left:3px solid ${C.purple}; border-right:3px solid ${C.purple}; }
+    .lbl { font-size:11px; text-transform:uppercase; letter-spacing:1px; opacity:.7; font-weight:800; }
+  `;
+
+  const Header = (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+        {Array.from({ length: MAXH }).map((_, i) => <Heart key={i} filled={i < health} />)}
+      </div>
+      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        {Object.entries(levels).map(([k, v]) => <Book key={k} level={v} />)}
+      </div>
+    </div>
+  );
+
+  const RoomScene = (
+    <div className="room" style={{ height: 150, marginBottom: 12 }}>
+      <div className="ladder" style={{ right: 40, top: 0, bottom: 14, height: "calc(100% - 14px)" }} />
+      <div className="floor" style={{ bottom: 0 }} />
+      <div style={{ position: "absolute", left: 24, bottom: 14 }}><Avery state={avatar} /></div>
+      <div style={{ position: "absolute", right: 90, bottom: 14 }}><Book level={0} /></div>
+      <div style={{ position: "absolute", left: 12, top: 8 }} className="chip">AVERY'S HOME</div>
+    </div>
+  );
+
+  return (
+    <div className="wrap" style={{ maxWidth: 640, margin: "0 auto", background: C.mint, padding: 16, border: "3px solid " + C.ink }}>
+      <style>{css}</style>
+
+      {phase === "start" && (
+        <div className="panel" style={{ padding: 20 }}>
+          <div className="chip" style={{ background: C.gold }}>THESIS RESEARCH SLICE</div>
+          <h1 style={{ fontSize: 22, margin: "12px 0 4px" }}>Avery's Home</h1>
+          <p style={{ fontSize: 13, lineHeight: 1.6 }}>
+            One room. One lesson: <b>apply healing scriptures to physical struggles</b>. You'll help
+            Avery through situations, and the game will grade each choice and respond with feedback —
+            in one of two styles. It records everything for the study.
+          </p>
+          <div className="lbl" style={{ marginTop: 16 }}>Feedback style for this session</div>
+          <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
+            {[
+              ["explicit", "Explicit", "A card tells you the grade and why (health bar shows it)."],
+              ["mimetic", "Mimetic", "Avery and the room react — the same facts, told through the story."],
+              ["alternate", "Alternate", "Switch style each situation (as the study forces both early on)."],
+            ].map(([val, name, desc]) => (
+              <button key={val} className="btn" style={{ background: mode === val ? C.gold : C.cream }} onClick={() => setMode(val)}>
+                <b>{name}</b> <span style={{ fontWeight: 400, fontSize: 12 }}>— {desc}</span>
+              </button>
+            ))}
+          </div>
+          <div style={{ fontSize: 12, marginTop: 14, opacity: .7 }}>Player ID: <b>{playerId}</b> (auto-generated)</div>
+          <button className="btn btnP" style={{ marginTop: 14 }} onClick={() => setPhase("play")}>▶ Start</button>
+        </div>
+      )}
+
+      {(phase === "play" || phase === "transfer") && (
+        <div>
+          {Header}
+          {RoomScene}
+          <div className="panel" style={{ padding: 16 }}>
+            <div className="lbl">
+              {phase === "transfer" ? "Transfer task — no hints, no feedback" : "Situation " + (trainIdx + 1) + " of " + TRAINING.length}
+              {phase !== "transfer" && <span> · feedback: <b>{activeMode}</b></span>}
+            </div>
+            <p style={{ fontSize: 14, lineHeight: 1.6, margin: "8px 0 14px" }}>{activeSituation.scene}</p>
+            {!branch && (
+              <div style={{ display: "grid", gap: 8 }}>
+                {activeSituation.branches.map((b) =>
+                  b.leaves ? (
+                    <button key={b.id} className="btn" onClick={() => setBranch(b)}>
+                      {b.label} <span style={{ fontWeight: 400, fontSize: 12 }}>— {b.hint} ▸</span>
+                    </button>
+                  ) : (
+                    <button key={b.id} className="btn" onClick={() => commit(b, activeSituation.signature)}>{b.label}</button>
+                  )
+                )}
+              </div>
+            )}
+            {branch && (
+              <div style={{ display: "grid", gap: 8 }}>
+                <div className="lbl">Which scripture does Avery reach for?</div>
+                {branch.leaves.map((lf) => (
+                  <button key={lf.id} className="btn" onClick={() => commit(lf, activeSituation.signature)}>
+                    {lf.label}
+                    <div style={{ fontWeight: 400, fontSize: 11, opacity: .75, marginTop: 2 }}>"{SCRIPTURES[lf.id].text}"</div>
+                  </button>
+                ))}
+                <button className="btn" style={{ background: C.mint }} onClick={() => setBranch(null)}>◂ Back</button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {phase === "feedback" && feedback && (
+        <div>
+          {Header}
+          {RoomScene}
+          {activeMode === "explicit" && (
+            <div className="panel" style={{ padding: 16, borderColor: GRADE_META[feedback.grade].color }}>
+              <div className="chip" style={{ background: GRADE_META[feedback.grade].color, color: "#fff" }}>
+                {GRADE_META[feedback.grade].mark} {GRADE_META[feedback.grade].word}
+              </div>
+              {feedback.kind === "confirm" ? (
+                <p style={{ fontSize: 14, marginTop: 12 }}><b>Correct.</b> You've shown this one already — no need to explain it again.</p>
+              ) : (
+                <p style={{ fontSize: 14, lineHeight: 1.6, marginTop: 12 }}>
+                  {feedback.kind === "corrective" && <b>Let's correct this. </b>}{feedback.why}
+                </p>
+              )}
+              <div style={{ fontSize: 11, opacity: .6, marginTop: 10 }}>Feedback delivered explicitly (UI) · health bar reflects the outcome</div>
+              <button className="btn btnP" style={{ marginTop: 14 }} onClick={nextAfterFeedback}>Continue ▸</button>
+            </div>
+          )}
+          {activeMode === "mimetic" && (
+            <div className="panel" style={{ padding: 16 }}>
+              <p style={{ fontSize: 14, lineHeight: 1.7, fontStyle: "italic" }}>
+                {feedback.grade === "BEST" && (feedback.kind === "confirm"
+                  ? "Avery speaks the words softly — familiar now — and steadies at once. No need to dwell; the body simply mends."
+                  : "As Avery whispers the verse, warmth spreads through aching limbs. The fever loosens. The room seems to brighten, and Avery draws a full, easy breath.")}
+                {feedback.grade === "GOOD" && "Avery's shoulders ease a little — the words bring comfort, though the ache in the body lingers, waiting for a truer remedy."}
+                {feedback.grade === "NEUTRAL" && "Time passes quietly. Nothing worsens, nothing lifts. Avery waits, unchanged."}
+                {feedback.grade === "DETRIMENTAL" && "Avery grits through it alone — and the room dims. The strength drains further; the struggle presses harder than before."}
+              </p>
+              <div style={{ fontSize: 11, opacity: .6, marginTop: 10 }}>Feedback delivered mimetically (through Avery + the world) — the same facts, no UI card</div>
+              <button className="btn btnP" style={{ marginTop: 14 }} onClick={nextAfterFeedback}>Continue ▸</button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {phase === "end" && (
+        <div className="panel" style={{ padding: 20 }}>
+          <div className="chip" style={{ background: C.gold }}>SESSION COMPLETE</div>
+          <h2 style={{ fontSize: 20, margin: "10px 0" }}>What the study just captured</h2>
+          {(() => {
+            const t = log.find((r) => r.phase === "transfer");
+            const learned = t && (t.grade === "BEST");
+            return (
+              <div className="panel" style={{ padding: 12, background: learned ? "#eafbe7" : "#fdecec", marginBottom: 12 }}>
+                <b>Transfer result:</b> On a brand-new situation with no feedback, Avery{" "}
+                {t ? <>was helped with a <b>{t.grade}</b> choice.</> : "was not tested."}{" "}
+                {learned
+                  ? "The healing-scripture lesson transferred — that's the outcome the thesis measures."
+                  : "The lesson did not fully transfer here — exactly the kind of result the study compares across feedback styles."}
+              </div>
+            );
+          })()}
+          <div className="lbl">Choice log ({log.length} events)</div>
+          <div style={{ maxHeight: 150, overflowY: "auto", border: "2px solid " + C.ink, marginTop: 6, background: "#fff" }}>
+            {log.map((r, i) => (
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 11, padding: "4px 8px", borderBottom: "1px solid #eee" }}>
+                <span>{r.phase === "transfer" ? "TRANSFER" : "Sit " + (i + 1)}: {r.choice.slice(0, 28)}</span>
+                <b style={{ color: GRADE_META[r.grade].color }}>{r.grade}</b>
+              </div>
+            ))}
+            <div ref={logEnd} />
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+            <button className="btn btnP" onClick={exportCSV}>⭳ Export data (CSV)</button>
+            <button className="btn" onClick={restart}>↻ Play again</button>
+          </div>
+          <p style={{ fontSize: 11, opacity: .65, marginTop: 12, lineHeight: 1.5 }}>
+            This CSV — player ID, each choice, its grade, the feedback style, and the transfer result — is
+            the raw data the thesis analyzes to answer: does explicit or mimetic feedback help players
+            apply the lesson more accurately, and which do they prefer?
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<AveryHomeSlice />);
+</script>
+</body>
+</html>
